@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NYE -> 26</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230a0a0a'/><text x='50' y='65' font-family='Arial' font-size='60' font-weight='bold' fill='%23ffffff' text-anchor='middle'>26</text></svg>" type="image/svg+xml">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      border: none;
+      background-color: transparent;
+      text-decoration: none;
+      list-style: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+      font-family: 'Arial', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    /* Overlay */
+    #overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 1000;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    /* Tree */
+    .tree-container {
+      position: relative;
+      margin-bottom: 60px;
+    }
+    svg {
+      width: 64px;
+      height: 67px;
+      position: relative;
+      fill: #57CE78;
+      stroke: #324C5A;
+      stroke-width: 6;
+      stroke-linejoin: round;
+    }
+    .snowfall {
+      width: 100px;
+      height: 70px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -80%) rotate(25deg);
+    }
+    .snow {
+      width: 15px;
+      height: 6px;
+      border-radius: 20px;
+      background-color: #FAFAFA;
+      position: absolute;
+    }
+    .snow:nth-child(1) {
+      transform: translate(-75px, 30px);
+      animation: snowfall-first 1.5s ease-in-out infinite;
+      animation-delay: .5s;
+    }
+    .snow:nth-child(2) {
+      transform: translate(-50px, 15px);
+      animation: snowfall-second 1.5s ease-in-out infinite;
+      animation-delay: .3s;
+    }
+    .snow:nth-child(3) {
+      transform: translate(-15px, 2px);
+      animation: snowfall-third 2s ease-in-out infinite;
+      animation-delay: .2s;
+    }
+    .snow:nth-child(4) {
+      transform: translate(-10px, 5px);
+      animation: snowfall-fourth 1.5s ease-in-out infinite;
+      animation-delay: .1s;
+    }
+    .snow:nth-child(5) {
+      transform: translate(0px, 10px);
+      animation: snowfall-fifth 1s ease-in-out infinite;
+    }
+    .tree-trunk {
+      width: 6px;
+      height: 20px;
+      background-color: #324C5A;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      margin: -5px auto 0;
+    }
+    /* Button */
+    .enter-btn {
+      color: #BDBDBD;
+      font-size: 14px;
+      font-weight: 300;
+      margin-top: 40px;
+      padding: 10px 30px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .enter-btn:hover {
+      color: #FAFAFA;
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    /* Animations */
+    @keyframes snowfall-first {
+      100% { transform: translate(100px, 30px); }
+    }
+    @keyframes snowfall-second {
+      100% { transform: translate(100px, 15px); }
+    }
+    @keyframes snowfall-third {
+      100% { transform: translate(100px, 2px); }
+    }
+    @keyframes snowfall-fourth {
+      100% { transform: translate(100px, 5px); }
+    }
+    @keyframes snowfall-fifth {
+      100% { transform: translate(100px, 10px); }
+    }
+    /* Mobile warning */
+    .mobile-warning {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      z-index: 20000;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: #BDBDBD;
+    }
+    /* Existing styles - keep as is */
+    body.ready {
+      overflow: hidden;
+      background: #0a0a0a;
+      cursor: move;
+      font-family: 'Monaco', monospace;
+      user-select: none;
+    }
+    #canvas {
+      display: none;
+    }
+    body.ready #canvas {
+      display: block;
+    }
+    .controls {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.85);
+      padding: 15px;
+      border-radius: 4px;
+      color: #aaa;
+      font-size: 10px;
+      width: 240px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: default;
+      display: none;
+    }
+    body.ready .controls {
+      display: block;
+    }
+    .control-group {
+      margin-bottom: 12px;
+    }
+    .control-group label {
+      display: block;
+      margin-bottom: 4px;
+      color: #888;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .control-group input[type="range"] {
+      width: 100%;
+      height: 2px;
+      background: #333;
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    .control-group input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+    .value {
+      float: right;
+      color: #fff;
+    }
+    .info {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #666;
+      font-size: 11px;
+      text-align: center;
+      pointer-events: none;
+      display: none;
+    }
+    body.ready .info {
+      display: block;
+    }
+    h3 {
+      color: #fff;
+      font-size: 11px;
+      margin-bottom: 12px;
+      font-weight: normal;
+      border-bottom: 1px solid #333;
+      padding-bottom: 8px;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #aaa;
+      padding: 6px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 9px;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .preset-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+    .export-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 10px;
+      margin-top: 15px;
+      transition: all 0.2s;
+    }
+    .export-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+    .light-temp {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #333;
+    }
+    .copied {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 255, 0, 0.2);
+      color: #0f0;
+      padding: 20px 40px;
+      border-radius: 4px;
+      border: 1px solid #0f0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: none;
+    }
+    body.ready .copied {
+      display: block;
+    }
+    .copied.show {
+      opacity: 1;
+    }
+    .attribution {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      font-size: 9px;
+      color: #444;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .attribution:hover {
+      color: #666;
+    }
+    /* Responsive */
+    @media (max-width: 768px) {
+      .mobile-warning {
+        display: flex;
+      }
+      #overlay {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Warning -->
+  <div id="mobile-warning" class="mobile-warning">
+    Desktop Version Only
+  </div>
+
+  <!-- Simple Christmas Tree Overlay -->
+  <div id="overlay">
+    <div class="tree-container">
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
+        <path d='M8 58 L56 58 L32 2 Z' />
+      </svg>
+      <div class="snowfall">
+        <div class="snow"></div>
+        <div class="snow"></div>
+        <div class="snow"></div>
+        <div class="snow"></div>
+        <div class="snow"></div>
+      </div>
+      <div class="tree-trunk"></div>
+    </div>
+    <button id="enter-btn" class="enter-btn">Enter</button>
+  </div>
+
+  <!-- Main 3D Scene -->
+  <canvas id="canvas"></canvas>
+  <div class="controls">
+    <h3>MATERIAL PRESETS</h3>
+    <div class="presets">
+      <button class="preset-btn" data-preset="chrome">Chrome</button>
+      <button class="preset-btn" data-preset="gold">Gold</button>
+      <button class="preset-btn" data-preset="copper">Copper</button>
+      <button class="preset-btn" data-preset="aluminum">Aluminum</button>
+      <button class="preset-btn" data-preset="titanium">Titanium</button>
+      <button class="preset-btn" data-preset="pearl">Pearl</button>
+      <button class="preset-btn" data-preset="diamond">Diamond</button>
+      <button class="preset-btn" data-preset="car-paint">Car Paint</button>
+      <button class="preset-btn" data-preset="custom">Custom</button>
+    </div>
+    <h3>MATERIAL PROPERTIES</h3>
+    <div class="control-group">
+      <label>Roughness <span class="value" id="roughness-val">0.05</span></label>
+      <input type="range" id="roughness" min="0" max="1" step="0.01" value="0.05">
+    </div>
+    <div class="control-group">
+      <label>Anisotropy <span class="value" id="anisotropy-val">0.0</span></label>
+      <input type="range" id="anisotropy" min="0" max="1" step="0.01" value="0.0">
+    </div>
+    <div class="control-group">
+      <label>IOR <span class="value" id="ior-val">2.4</span></label>
+      <input type="range" id="ior" min="1" max="3" step="0.01" value="2.4">
+    </div>
+    <div class="control-group">
+      <label>Clearcoat <span class="value" id="clearcoat-val">0.0</span></label>
+      <input type="range" id="clearcoat" min="0" max="1" step="0.01" value="0.0">
+    </div>
+    <div class="control-group">
+      <label>Dispersion <span class="value" id="dispersion-val">0.0</span></label>
+      <input type="range" id="dispersion" min="0" max="0.5" step="0.01" value="0.0">
+    </div>
+    <div class="light-temp">
+      <div class="control-group">
+        <label>Light Temperature <span class="value" id="temp-val">6500K</span></label>
+        <input type="range" id="temperature" min="2000" max="10000" step="100" value="6500">
+      </div>
+    </div>
+    <button class="export-btn" id="export">Copy Material Values</button>
+  </div>
+  <div class="info">drag to rotate • cmd/ctrl + drag for light</div>
+  <div class="copied" id="copied">Material values copied!</div>
+  
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // Check if mobile device
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+    
+    if (!isMobile) {
+      // Initialize for desktop
+      document.getElementById('enter-btn').addEventListener('click', startExperience);
+    }
+
+    let scene, camera, renderer, loader, textMesh, currentPreset = 'chrome';
+    const presets = {
+      chrome: { roughness: 0.05, anisotropy: 0, ior: 2.95, clearcoat: 0, dispersion: 0, metalColor: [0.95, 0.95, 0.98] },
+      gold: { roughness: 0.1, anisotropy: 0, ior: 0.47, clearcoat: 0, dispersion: 0, metalColor: [1.0, 0.766, 0.336] },
+      copper: { roughness: 0.15, anisotropy: 0, ior: 0.46, clearcoat: 0, dispersion: 0, metalColor: [0.955, 0.637, 0.538] },
+      aluminum: { roughness: 0.1, anisotropy: 0.8, ior: 1.39, clearcoat: 0, dispersion: 0, metalColor: [0.913, 0.921, 0.925] },
+      titanium: { roughness: 0.2, anisotropy: 0.3, ior: 2.16, clearcoat: 0.1, dispersion: 0.05, metalColor: [0.542, 0.497, 0.449] },
+      pearl: { roughness: 0.3, anisotropy: 0, ior: 1.7, clearcoat: 0.8, dispersion: 0.15, metalColor: [0.95, 0.95, 0.98] },
+      diamond: { roughness: 0.01, anisotropy: 0, ior: 2.417, clearcoat: 1, dispersion: 0.3, metalColor: [0.98, 0.98, 1.0] },
+      'car-paint': { roughness: 0.2, anisotropy: 0, ior: 1.5, clearcoat: 1, dispersion: 0.02, metalColor: [0.1, 0.1, 0.5] },
+      custom: { roughness: 0.5, anisotropy: 0.5, ior: 1.5, clearcoat: 0.5, dispersion: 0.1, metalColor: [0.95, 0.95, 0.98] }
+    };
+    
+    const materialUniforms = {
+      time: { value: 0 },
+      mousePosition: { value: new THREE.Vector2(0.5, 0.5) },
+      roughness: { value: 0.05 },
+      anisotropy: { value: 0.0 },
+      ior: { value: 2.95 },
+      clearcoat: { value: 0.0 },
+      dispersion: { value: 0.0 },
+      metalColor: { value: new THREE.Vector3(0.95, 0.95, 0.98) },
+      lightTemperature: { value: new THREE.Vector3(1,1,1) }
+    };
+    
+    const customMaterial = new THREE.ShaderMaterial({
+      uniforms: materialUniforms,
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewPosition;
+        varying vec3 vWorldPosition;
+        varying vec2 vUv;
+        varying vec3 vTangent;
+        varying vec3 vBitangent;
+        void main() {
+          vUv = uv;
+          vNormal = normalize(normalMatrix * normal);
+          vec3 objectTangent = vec3(1.0, 0.0, 0.0);
+          vTangent = normalize(normalMatrix * objectTangent);
+          vBitangent = cross(vNormal, vTangent);
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          vViewPosition = -mvPosition.xyz;
+          vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform float time;
+        uniform vec2 mousePosition;
+        uniform float roughness;
+        uniform float anisotropy;
+        uniform float ior;
+        uniform float clearcoat;
+        uniform float dispersion;
+        uniform vec3 metalColor;
+        uniform vec3 lightTemperature;
+        varying vec3 vNormal;
+        varying vec3 vViewPosition;
+        varying vec3 vWorldPosition;
+        varying vec2 vUv;
+        varying vec3 vTangent;
+        varying vec3 vBitangent;
+        vec3 fresnelSchlick(float cosTheta, vec3 F0) {
+          return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+        }
+        float distributionGGX(vec3 N, vec3 H, float roughness) {
+          float a = roughness * roughness;
+          float a2 = a * a;
+          float NdotH = max(dot(N, H), 0.0);
+          float NdotH2 = NdotH * NdotH;
+          float num = a2;
+          float denom = (NdotH2 * (a2 - 1.0) + 1.0);
+          denom = 3.14159265359 * denom * denom;
+          return num / denom;
+        }
+        float distributionAnisotropicGGX(vec3 N, vec3 H, vec3 T, vec3 B, float roughness, float anisotropy) {
+          float roughnessT = roughness * (1.0 + anisotropy);
+          float roughnessB = roughness * (1.0 - anisotropy);
+          float dotTH = dot(T, H);
+          float dotBH = dot(B, H);
+          float dotNH = dot(N, H);
+          float a2 = roughnessT * roughnessB;
+          float d = dotTH * dotTH / (roughnessT * roughnessT) +
+                   dotBH * dotBH / (roughnessB * roughnessB) +
+                   dotNH * dotNH;
+          return 1.0 / (3.14159265359 * roughnessT * roughnessB * d * d);
+        }
+        float geometrySchlickGGX(float NdotV, float roughness) {
+          float r = (roughness + 1.0);
+          float k = (r * r) / 8.0;
+          float num = NdotV;
+          float denom = NdotV * (1.0 - k) + k;
+          return num / denom;
+        }
+        float geometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
+          float NdotV = max(dot(N, V), 0.0);
+          float NdotL = max(dot(N, L), 0.0);
+          float ggx2 = geometrySchlickGGX(NdotV, roughness);
+          float ggx1 = geometrySchlickGGX(NdotL, roughness);
+          return ggx1 * ggx2;
+        }
+        void main() {
+          vec3 normal = normalize(vNormal);
+          vec3 tangent = normalize(vTangent);
+          vec3 bitangent = normalize(vBitangent);
+          vec3 viewDir = normalize(vViewPosition);
+          vec3 lightPos1 = vec3((mousePosition.x - 0.5) * 10.0, (mousePosition.y - 0.5) * 10.0, 5.0);
+          vec3 lightPos2 = vec3(-3.0, 3.0, 5.0);
+          vec3 lightPos3 = vec3(3.0, -3.0, 5.0);
+          vec3 color = vec3(0.0);
+          vec3 lights[3];
+          lights[0] = lightPos1;
+          lights[1] = lightPos2;
+          lights[2] = lightPos3;
+          vec3 lightColors[3];
+          lightColors[0] = lightTemperature;
+          lightColors[1] = vec3(0.5, 0.5, 0.7) * lightTemperature;
+          lightColors[2] = vec3(0.7, 0.5, 0.5) * lightTemperature;
+          for(int i = 0; i < 3; i++) {
+            vec3 lightDir = normalize(lights[i] - vWorldPosition);
+            vec3 halfwayDir = normalize(lightDir + viewDir);
+            float n1 = 1.0;
+            float n2 = ior;
+            float F0_scalar = pow((n1 - n2) / (n1 + n2), 2.0);
+            vec3 F0 = mix(vec3(F0_scalar), metalColor, 0.95);
+            float D = distributionAnisotropicGGX(normal, halfwayDir, tangent, bitangent, roughness, anisotropy);
+            float G = geometrySmith(normal, viewDir, lightDir, roughness);
+            vec3 F = fresnelSchlick(max(dot(halfwayDir, viewDir), 0.0), F0);
+            vec3 kS = F;
+            vec3 kD = vec3(1.0) - kS;
+            kD *= 0.0;
+            vec3 numerator = D * G * F;
+            float denominator = 4.0 * max(dot(normal, viewDir), 0.0) * max(dot(normal, lightDir), 0.0) + 0.0001;
+            vec3 specular = numerator / denominator;
+            float NdotL = max(dot(normal, lightDir), 0.0);
+            color += (kD * metalColor / 3.14159265359 + specular) * lightColors[i] * NdotL;
+          }
+          if(clearcoat > 0.0) {
+            vec3 clearcoatNormal = normal;
+            float clearcoatRoughness = 0.04;
+            for(int i = 0; i < 1; i++) {
+              vec3 lightDir = normalize(lights[i] - vWorldPosition);
+              vec3 halfwayDir = normalize(lightDir + viewDir);
+              float D = distributionGGX(clearcoatNormal, halfwayDir, clearcoatRoughness);
+              float G = geometrySmith(clearcoatNormal, viewDir, lightDir, clearcoatRoughness);
+              vec3 F = fresnelSchlick(max(dot(halfwayDir, viewDir), 0.0), vec3(0.04));
+              vec3 clearcoatSpecular = D * G * F / (4.0 * max(dot(clearcoatNormal, viewDir), 0.0) * max(dot(clearcoatNormal, lightDir), 0.0) + 0.0001);
+              float NdotL = max(dot(clearcoatNormal, lightDir), 0.0);
+              color += clearcoatSpecular * clearcoat * NdotL * lightTemperature;
+            }
+          }
+          float edgeFactor = pow(1.0 - abs(dot(normal, viewDir)), 2.0);
+          vec3 dispersionColor = vec3(
+            sin(edgeFactor * 3.14159 * 2.0),
+            sin(edgeFactor * 3.14159 * 2.0 + 2.094),
+            sin(edgeFactor * 3.14159 * 2.0 + 4.189)
+          ) * dispersion;
+          color += dispersionColor * edgeFactor;
+          color += metalColor * 0.03 * lightTemperature;
+          color = color / (color + vec3(1.0));
+          color = pow(color, vec3(1.0/2.2));
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `
+    });
+
+    function startExperience() {
+      const overlay = document.getElementById('overlay');
+      overlay.classList.add('hidden');
+      
+      setTimeout(() => {
+        document.body.classList.add('ready');
+        initScene();
+        setupEventListeners();
+      }, 500);
+    }
+
+    function initScene() {
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+      renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('canvas'),
+        antialias: true,
+        alpha: true
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      
+      loader = new THREE.FontLoader();
+      loader.load('https://threejs.org/examples/fonts/helvetiker_bold.typeface.json', function(font) {
+        const textGeometry = new THREE.TextGeometry('NYE -> 26', {
+          font: font,
+          size: 2,
+          height: 0.5,
+          curveSegments: 32,
+          bevelEnabled: true,
+          bevelThickness: 0.05,
+          bevelSize: 0.05,
+          bevelSegments: 16
+        });
+        textGeometry.center();
+        textGeometry.computeVertexNormals();
+        textMesh = new THREE.Mesh(textGeometry, customMaterial);
+        textMesh.position.x = -1.5;
+        scene.add(textMesh);
+      });
+      
+      setTimeout(() => {
+        if (!textMesh) {
+          const geometry = new THREE.BoxGeometry(8, 2, 0.5, 64, 64, 16);
+          textMesh = new THREE.Mesh(geometry, customMaterial);
+          textMesh.position.x = -1.5;
+          scene.add(textMesh);
+        }
+      }, 1000);
+      
+      camera.position.z = 10;
+      applyPreset('chrome');
+    }
+
+    function applyPreset(presetName) {
+      const preset = presets[presetName];
+      materialUniforms.roughness.value = preset.roughness;
+      materialUniforms.anisotropy.value = preset.anisotropy;
+      materialUniforms.ior.value = preset.ior;
+      materialUniforms.clearcoat.value = preset.clearcoat;
+      materialUniforms.dispersion.value = preset.dispersion;
+      materialUniforms.metalColor.value = new THREE.Vector3(...preset.metalColor);
+      
+      document.getElementById('roughness').value = preset.roughness;
+      document.getElementById('anisotropy').value = preset.anisotropy;
+      document.getElementById('ior').value = preset.ior;
+      document.getElementById('clearcoat').value = preset.clearcoat;
+      document.getElementById('dispersion').value = preset.dispersion;
+      
+      document.getElementById('roughness-val').textContent = preset.roughness;
+      document.getElementById('anisotropy-val').textContent = preset.anisotropy;
+      document.getElementById('ior-val').textContent = preset.ior.toFixed(2);
+      document.getElementById('clearcoat-val').textContent = preset.clearcoat;
+      document.getElementById('dispersion-val').textContent = preset.dispersion.toFixed(2);
+      
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-preset="${presetName}"]`).classList.add('active');
+      currentPreset = presetName;
+    }
+
+    function kelvinToRGB(kelvin) {
+      const temp = kelvin / 100;
+      let r, g, b;
+      if (temp <= 66) {
+        r = 255;
+        g = temp;
+        g = 99.4708025861 * Math.log(g) - 161.1195681661;
+        if (temp <= 19) {
+          b = 0;
+        } else {
+          b = temp - 10;
+          b = 138.5177312231 * Math.log(b) - 305.0447927307;
+        }
+      } else {
+        r = temp - 60;
+        r = 329.698727446 * Math.pow(r, -0.1332047592);
+        g = temp - 60;
+        g = 288.1221695283 * Math.pow(g, -0.0755148492);
+        b = 255;
+      }
+      return new THREE.Vector3(
+        Math.max(0, Math.min(255, r)) / 255,
+        Math.max(0, Math.min(255, g)) / 255,
+        Math.max(0, Math.min(255, b)) / 255
+      );
+    }
+
+    function setupEventListeners() {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+      
+      const controls = document.querySelector('.controls');
+      controls.addEventListener('mousedown', e => e.stopPropagation());
+      controls.addEventListener('mousemove', e => e.stopPropagation());
+      
+      document.getElementById('roughness').addEventListener('input', (e) => {
+        materialUniforms.roughness.value = parseFloat(e.target.value);
+        document.getElementById('roughness-val').textContent = e.target.value;
+        currentPreset = 'custom';
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector('[data-preset="custom"]').classList.add('active');
+      });
+      
+      document.getElementById('anisotropy').addEventListener('input', (e) => {
+        materialUniforms.anisotropy.value = parseFloat(e.target.value);
+        document.getElementById('anisotropy-val').textContent = e.target.value;
+        currentPreset = 'custom';
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector('[data-preset="custom"]').classList.add('active');
+      });
+      
+      document.getElementById('ior').addEventListener('input', (e) => {
+        materialUniforms.ior.value = parseFloat(e.target.value);
+        document.getElementById('ior-val').textContent = e.target.value;
+        currentPreset = 'custom';
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector('[data-preset="custom"]').classList.add('active');
+      });
+      
+      document.getElementById('clearcoat').addEventListener('input', (e) => {
+        materialUniforms.clearcoat.value = parseFloat(e.target.value);
+        document.getElementById('clearcoat-val').textContent = e.target.value;
+        currentPreset = 'custom';
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector('[data-preset="custom"]').classList.add('active');
+      });
+      
+      document.getElementById('dispersion').addEventListener('input', (e) => {
+        materialUniforms.dispersion.value = parseFloat(e.target.value);
+        document.getElementById('dispersion-val').textContent = e.target.value;
+        currentPreset = 'custom';
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector('[data-preset="custom"]').classList.add('active');
+      });
+      
+      document.getElementById('temperature').addEventListener('input', (e) => {
+        const kelvin = parseInt(e.target.value);
+        materialUniforms.lightTemperature.value = kelvinToRGB(kelvin);
+        document.getElementById('temp-val').textContent = kelvin + 'K';
+      });
+      
+      document.getElementById('export').addEventListener('click', () => {
+        const values = {
+          preset: currentPreset,
+          roughness: materialUniforms.roughness.value,
+          anisotropy: materialUniforms.anisotropy.value,
+          ior: materialUniforms.ior.value,
+          clearcoat: materialUniforms.clearcoat.value,
+          dispersion: materialUniforms.dispersion.value
+        };
+        navigator.clipboard.writeText(JSON.stringify(values, null, 2));
+        const copied = document.getElementById('copied');
+        copied.classList.add('show');
+        setTimeout(() => copied.classList.remove('show'), 2000);
+      });
+      
+      const mouse = new THREE.Vector2();
+      let targetRotationX = 0;
+      let targetRotationY = 0;
+      let isDragging = false;
+      let previousMouseX = 0;
+      let previousMouseY = 0;
+      let isCtrlPressed = false;
+      
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Meta' || e.key === 'Control') isCtrlPressed = true;
+      });
+      
+      document.addEventListener('keyup', (e) => {
+        if (e.key === 'Meta' || e.key === 'Control') isCtrlPressed = false;
+      });
+      
+      document.addEventListener('mousedown', (e) => {
+        if (!e.target.closest('.controls')) {
+          isDragging = true;
+        }
+      });
+      
+      document.addEventListener('mouseup', () => isDragging = false);
+      
+      document.addEventListener('mousemove', (event) => {
+        mouse.x = event.clientX / window.innerWidth;
+        mouse.y = event.clientY / window.innerHeight;
+        if (isDragging && !event.target.closest('.controls')) {
+          const deltaX = event.clientX - previousMouseX;
+          const deltaY = event.clientY - previousMouseY;
+          if (isCtrlPressed) {
+            materialUniforms.mousePosition.value = mouse;
+          } else {
+            targetRotationY += deltaX * 0.01;
+            targetRotationX += deltaY * 0.01;
+          }
+        }
+        if (!isDragging && !isCtrlPressed) {
+          materialUniforms.mousePosition.value = mouse;
+        }
+        previousMouseX = event.clientX;
+        previousMouseY = event.clientY;
+      });
+      
+      function animate() {
+        requestAnimationFrame(animate);
+        materialUniforms.time.value += 0.01;
+        if (textMesh) {
+          textMesh.rotation.x += (targetRotationX - textMesh.rotation.x) * 0.1;
+          textMesh.rotation.y += (targetRotationY - textMesh.rotation.y) * 0.1;
+        }
+        renderer.render(scene, camera);
+      }
+      
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+      
+      animate();
+    }
+  </script>
+</body>
+</html>
